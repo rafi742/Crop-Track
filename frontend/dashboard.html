@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CropTrack BD</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--sb:#0a1f12;--ac:#22c55e;--acd:#16a34a;--acg:#dcfce7;--bg:#f4faf6;--card:#fff;--t1:#0f172a;--t2:#1e293b;--mu:#64748b;--bd:#e2e8f0;--am:#f59e0b;--re:#ef4444;--bl:#3b82f6;--pu:#8b5cf6;--sh:0 1px 4px #0002;--shm:0 6px 24px #0002;--r:10px;--rl:16px;--ff:'Segoe UI',system-ui,sans-serif}
+body{font-family:var(--ff);background:var(--bg);color:var(--t1);min-height:100vh;font-size:14px}
+.hidden{display:none!important}
+/* SIDEBAR */
+.sidebar{width:252px;background:var(--sb);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:300;transition:transform .3s;box-shadow:4px 0 20px #0003}
+.sb-top{padding:18px 16px 12px;border-bottom:1px solid #fff1}
+.sb-logo{display:flex;align-items:center;gap:10px}
+.sb-ico{width:38px;height:38px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.sb-logo h2{color:#fff;font-size:.9rem;font-weight:800}
+.sb-logo p{color:#22c55e66;font-size:.65rem}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto;scrollbar-width:none}
+.nsec{padding:12px 16px 3px;font-size:.62rem;font-weight:800;color:#22c55e44;letter-spacing:.1em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 16px;color:rgba(255,255,255,.5);font-size:.83rem;cursor:pointer;border-left:3px solid transparent;transition:all .18s}
+.ni:hover{background:#fff1;color:rgba(255,255,255,.85)}
+.ni.active{background:#22c55e18;border-left-color:#22c55e;color:#4ade80;font-weight:700}
+.ni .ico{font-size:.95rem;width:18px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:#ef4444;color:#fff;font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:20px}
+.sb-bot{padding:12px 16px;border-top:1px solid #fff1}
+.sb-user{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;color:#fff;flex-shrink:0}
+.sb-un{color:#fff;font-size:.82rem;font-weight:700}
+.sb-ur{color:#22c55e77;font-size:.65rem}
+.btn-lo{width:100%;padding:7px;background:#ef444418;border:1px solid #ef444430;border-radius:8px;color:#fca5a5;font-size:.78rem;font-weight:700;cursor:pointer}
+/* MAIN */
+.main{margin-left:252px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--bd);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--sh)}
+.tb-l{display:flex;align-items:center;gap:10px}
+.ham{display:none;background:none;border:none;font-size:1.25rem;cursor:pointer}
+.pg-title{font-size:1.05rem;font-weight:800;color:var(--t1)}
+.tb-date{font-size:.75rem;color:var(--mu);background:var(--bg);padding:4px 10px;border-radius:7px;border:1px solid var(--bd)}
+.content{padding:20px 22px;flex:1}
+/* SEARCH */
+.srow{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.siw{position:relative;flex:1;min-width:190px}
+.siw span{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+.siw input{width:100%;padding:8px 12px 8px 30px;border:1.5px solid var(--bd);border-radius:var(--r);background:#fff;font-size:.85rem;outline:none;transition:border-color .2s;font-family:var(--ff)}
+.siw input:focus{border-color:var(--acd);box-shadow:0 0 0 3px #22c55e18}
+.fsel{padding:8px 11px;border:1.5px solid var(--bd);border-radius:var(--r);background:#fff;font-size:.8rem;outline:none;cursor:pointer;font-family:var(--ff)}
+.fsel:focus{border-color:var(--acd)}
+.btn-s{padding:8px 16px;background:linear-gradient(135deg,#22c55e,#16a34a);border:none;border-radius:var(--r);color:#fff;font-size:.8rem;font-weight:700;cursor:pointer}
+/* STAT */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:18px}
+.sc{background:#fff;border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh);border:1px solid var(--bd);display:flex;align-items:center;gap:12px;transition:transform .2s,box-shadow .2s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shm)}
+.sico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0}
+.ig{background:#dcfce7}.ia{background:#fef9c3}.ir{background:#fee2e2}.ib{background:#dbeafe}.ip{background:#ede9fe}
+.sv{font-size:1.8rem;font-weight:900;color:var(--t1);line-height:1}
+.sl{font-size:.72rem;color:var(--mu);margin-top:2px;font-weight:600}
+.ss{font-size:.7rem;margin-top:3px;font-weight:700;color:#16a34a}
+/* CARD */
+.card{background:#fff;border-radius:var(--rl);box-shadow:var(--sh);border:1px solid var(--bd);overflow:hidden;margin-bottom:14px}
+.ch{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.ch h3{font-size:.88rem;font-weight:800;color:var(--t1)}
+.cb{padding:14px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:700;white-space:nowrap}
+.bp{background:#fef9c3;color:#854d0e}.bv{background:#dbeafe;color:#1d4ed8}.br{background:#dcfce7;color:#14532d}
+.bcrit{background:#fee2e2;color:#991b1b}.bhigh{background:#ffedd5;color:#9a3412}.bmed{background:#fef9c3;color:#713f12}.blow{background:#dcfce7;color:#14532d}
+.bfun,.bfun_{background:#f3e8ff;color:#6b21a8}
+.bgrowing{background:#dbeafe;color:#1d4ed8}.bharvested{background:#dcfce7;color:#14532d}.bfailed{background:#fee2e2;color:#991b1b}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:#f8fafc;color:#475569;font-weight:800;padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:2px solid var(--bd);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);color:var(--t2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.tdm{font-weight:700;color:var(--t1)}
+.tds{font-size:.7rem;color:var(--mu);margin-top:1px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;border:none;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .18s;font-family:var(--ff);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnp{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 2px 8px #22c55e33}
+.btnp:hover{opacity:.9}
+.btno{background:#fff;border:1.5px solid var(--acd);color:var(--acd)}
+.btno:hover{background:var(--acg)}
+.btnd{background:#fee2e2;border:1px solid #fecaca;color:#dc2626}
+.btni{background:#dbeafe;border:1px solid #bfdbfe;color:#1d4ed8}
+.btna{background:#fef3c7;border:1px solid #fde68a;color:#92400e}
+.bsm{padding:4px 9px;font-size:.72rem}
+.bxs{padding:3px 7px;font-size:.68rem}
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.52);backdrop-filter:blur(5px);z-index:500;display:flex;align-items:center;justify-content:center;padding:14px;animation:fi .2s}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 25px 60px #0003;animation:pi .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pi{from{opacity:0;transform:scale(.9) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1;border-radius:20px 20px 0 0}
+.mh h3{font-size:.95rem;font-weight:800;color:var(--t1)}
+.mcl{background:none;border:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;color:var(--mu);transition:background .18s}
+.mcl:hover{background:#f1f5f9}
+.mb{padding:18px}
+.mf{padding:12px 18px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;background:#f8fafc;border-radius:0 0 20px 20px}
+/* FORM */
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:.76rem;font-weight:700;color:#374151;margin-bottom:4px}
+.fg label .req{color:#ef4444;margin-left:2px}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 11px;border:1.5px solid var(--bd);border-radius:9px;font-size:.875rem;font-family:var(--ff);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;color:var(--t1)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--acd);box-shadow:0 0 0 3px #22c55e18}
+.fg textarea{resize:vertical;min-height:76px;line-height:1.5}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* INFO BOXES */
+.ibox{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:9px 12px;font-size:.78rem;color:#14532d;margin-bottom:12px;display:flex;gap:7px}
+.wbox{background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:9px 12px;font-size:.78rem;color:#92400e;margin-bottom:12px;display:flex;gap:7px}
+.ebox{background:#fee2e2;border:1px solid #fecaca;border-radius:9px;padding:9px 12px;font-size:.78rem;color:#991b1b;margin-bottom:12px;display:flex;gap:7px}
+/* MISC */
+.pgb{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:4px}
+.pgf{height:100%;border-radius:3px;transition:width .7s}
+.empty{text-align:center;padding:36px 16px;color:var(--mu)}
+.empty-i{font-size:2.6rem;margin-bottom:8px}
+.empty p{font-size:.85rem}
+.ldg{display:flex;align-items:center;justify-content:center;padding:44px;color:var(--mu);gap:8px}
+.spin{width:26px;height:26px;border:3px solid #e5e7eb;border-top-color:#22c55e;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* EXPERT/DISEASE CARDS */
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px}
+.ecard{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:var(--rl);padding:16px;text-align:center;transition:transform .2s,box-shadow .2s}
+.ecard:hover{transform:translateY(-2px);box-shadow:var(--shm)}
+.eav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 9px;box-shadow:0 4px 12px #22c55e33}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:11px}
+.dcard{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);padding:14px;cursor:pointer;transition:transform .2s,box-shadow .2s;border-left:4px solid #e2e8f0}
+.dcard:hover{transform:translateY(-2px);box-shadow:var(--shm)}
+.dc{border-left-color:#ef4444}.dh{border-left-color:#f97316}.dm{border-left-color:#eab308}.dl{border-left-color:#22c55e}
+/* TOAST */
+#toast{position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.t{padding:10px 16px;border-radius:11px;color:#fff;font-size:.83rem;font-weight:600;box-shadow:var(--shm);animation:ts .3s ease;display:flex;align-items:center;gap:7px;max-width:290px}
+.tok{background:linear-gradient(135deg,#22c55e,#16a34a)}.terr{background:#dc2626}.tinf{background:#3b82f6}
+@keyframes ts{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.ham{display:block}
+  .g2,.g3,.r2{grid-template-columns:1fr}
+  .sgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){.sgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <div class="sb-logo">
+      <div class="sb-ico">🌿</div>
+      <div><h2>CropTrack BD</h2><p>Disease Tracking System</p></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="nsec">Dashboard</div>
+    <div class="ni admin-only" data-view="overview"><span class="ico">📊</span>Overview</div>
+    <div class="nsec">My Farm</div>
+    <div class="ni" data-view="fields"><span class="ico">🗺️</span>My Fields</div>
+    <div class="ni" data-view="crops"><span class="ico">🌾</span>My Crops</div>
+    <div class="nsec">Disease Tracking</div>
+    <div class="ni" data-view="reports"><span class="ico">📋</span>Detection Reports<span class="nbadge hidden" id="pb">0</span></div>
+    <div class="ni" data-view="diseases"><span class="ico">🔬</span>Disease Library</div>
+    <div class="ni" data-view="treatments"><span class="ico">💊</span>Treatments</div>
+    <div class="nsec">People</div>
+    <div class="ni" data-view="experts"><span class="ico">👨‍🔬</span>Experts</div>
+    <div class="ni admin-only" data-view="farmers"><span class="ico">👥</span>All Farmers</div>
+    <div class="nsec">Analytics</div>
+    <div class="ni admin-only" data-view="monitoring"><span class="ico">📍</span>Area Monitoring</div>
+  </div>
+  <div class="sb-bot">
+    <div class="sb-user">
+      <div class="av" id="sbAv">U</div>
+      <div style="overflow:hidden"><div class="sb-un" id="sbNm">—</div><div class="sb-ur" id="sbRl">—</div></div>
+    </div>
+    <button class="btn-lo" id="logoutBtn">🚪 Sign Out</button>
+  </div>
+</nav>
+
+<div class="main">
+  <header class="topbar">
+    <div class="tb-l">
+      <button class="ham" id="ham">☰</button>
+      <h2 class="pg-title" id="pgT">Dashboard</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="tb-date" id="tbD"></span>
+      <div style="position:relative;cursor:pointer"><div style="width:34px;height:34px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;display:flex;align-items:center;justify-content:center">🔔<span class="nbadge hidden" id="nd" style="position:absolute;top:4px;right:4px;min-width:0;width:7px;height:7px;padding:0;border-radius:50%"></span></div></div>
+    </div>
+  </header>
+  <div class="content" id="content">
+    <div class="ldg"><div class="spin"></div>Loading…</div>
+  </div>
+</div>
+<div id="mc"></div>
+<div id="toast"></div>
+
+<script>
+const API="/api";
+let U=null,TK=null;
+
+function boot(){
+  TK=localStorage.getItem("ct_token");
+  const us=localStorage.getItem("ct_user");
+  if(!TK||!us){location.href="index.html";return;}
+  U=JSON.parse(us);
+  document.getElementById("sbAv").textContent=U.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  document.getElementById("sbNm").textContent=U.name;
+  document.getElementById("sbRl").textContent=U.role;
+  document.getElementById("tbD").textContent=new Date().toLocaleDateString("en-BD",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  if(U.role==="farmer") document.querySelectorAll(".admin-only").forEach(e=>e.classList.add("hidden"));
+  document.getElementById("ham").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("logoutBtn").onclick=()=>{localStorage.clear();location.href="index.html";};
+  document.querySelectorAll(".ni[data-view]").forEach(el=>{
+    el.addEventListener("click",()=>{document.getElementById("sidebar").classList.remove("open");go(el.dataset.view);});
+  });
+  go(U.role==="farmer"?"fields":"overview");
+  if(U.role!=="farmer") pendCount();
+}
+
+async function http(method,path,body=null,isForm=false){
+  const h={Authorization:"Bearer "+TK};
+  if(!isForm) h["Content-Type"]="application/json";
+  const r=await fetch(API+path,{method,headers:h,body:body?(isForm?body:JSON.stringify(body)):null});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.message||"Error");
+  return d;
+}
+const G=(p)=>http("GET",p);
+const P=(p,b,f)=>http("POST",p,b,f);
+const PUT=(p,b)=>http("PUT",p,b);
+const PA=(p,b)=>http("PATCH",p,b);
+const D=(p)=>http("DELETE",p);
+
+function toast(msg,type="ok"){
+  const b=document.getElementById("toast");
+  const t=document.createElement("div");
+  const i={ok:"✅",err:"❌",inf:"ℹ️"};
+  t.className=`t t${type}`;t.innerHTML=`<span>${i[type]||"✅"}</span>${msg}`;
+  b.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+function openM(html){
+  const m=document.getElementById("mc");
+  m.innerHTML=`<div class="mbg" id="mbg">${html}</div>`;
+  document.getElementById("mbg").addEventListener("click",e=>{if(e.target===e.currentTarget)closeM();});
+}
+function closeM(){document.getElementById("mc").innerHTML="";}
+function ld(){return`<div class="ldg"><div class="spin"></div>Loading…</div>`;}
+function empty(i,m){return`<div class="empty"><div class="empty-i">${i}</div><p>${m}</p></div>`;}
+function sc(val){return{critical:"#ef4444",high:"#f97316",medium:"#eab308",low:"#22c55e"}[val]||"#94a3b8";}
+function bsev(s){const m={critical:"bcrit",high:"bhigh",medium:"bmed",low:"blow"};return`<span class="badge ${m[s]||"bmed"}">${s}</span>`;}
+function bstat(s){return`<span class="badge ${s==="pending"?"bp":s==="verified"?"bv":"br"}">${s}</span>`;}
+
+function go(view){
+  document.querySelectorAll(".ni").forEach(e=>e.classList.toggle("active",e.dataset.view===view));
+  const tt={overview:"📊 Overview",fields:"🗺️ My Fields",crops:"🌾 My Crops",reports:"📋 Detection Reports",diseases:"🔬 Disease Library",treatments:"💊 Treatments",experts:"👨‍🔬 Experts",farmers:"👥 All Farmers",monitoring:"📍 Area Monitoring"};
+  document.getElementById("pgT").textContent=tt[view]||view;
+  ({overview:vOv,fields:vFi,crops:vCr,reports:vRp,diseases:vDi,treatments:vTr,experts:vEx,farmers:vFa,monitoring:vMo}[view]||(() => {}))();
+}
+
+async function pendCount(){
+  try{const s=await G("/admin/stats");if(s.pending>0){const b=document.getElementById("pb");b.textContent=s.pending;b.classList.remove("hidden");document.getElementById("nd").classList.remove("hidden");}}catch{}
+}
+
+/* ════ OVERVIEW ════ */
+async function vOv(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const s=await G("/admin/stats");
+    c.innerHTML=`
+    <div class="sgrid">
+      ${stc("🌾","Farmers",s.farmers,"ig")}${stc("📋","Reports",s.reports,"ib")}
+      ${stc("⏳","Pending",s.pending,"ia","Needs review")}${stc("👨‍🔬","Experts",s.experts,"ip")}
+    </div>
+    <div class="g3">
+      <div class="card"><div class="ch"><h3>🦠 Disease Trends</h3></div><div class="cb" id="tr"></div></div>
+      <div class="card"><div class="ch"><h3>📍 By District</h3></div><div class="cb" id="di"></div></div>
+    </div>
+    <div class="card"><div class="ch"><h3>👨‍🔬 Expert Workload</h3></div>
+      <div class="tw"><table><thead><tr><th>Expert</th><th>Spec.</th><th>Total</th><th>Pending</th><th>Resolved</th></tr></thead><tbody id="etb"></tbody></table></div>
+    </div>`;
+    const mx=Math.max(...s.trends.map(t=>t.cnt),1);
+    document.getElementById("tr").innerHTML=s.trends.map(t=>`
+      <div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-weight:700;font-size:.8rem">${t.DiseaseName}</span>
+          <div style="display:flex;align-items:center;gap:5px">${bsev(t.SeverityLevel)}<strong style="font-size:.82rem">${t.cnt}</strong></div>
+        </div>
+        <div class="pgb"><div class="pgf" style="width:${t.cnt/mx*100}%;background:${sc(t.SeverityLevel)}"></div></div>
+      </div>`).join("")||empty("🦠","No data");
+    document.getElementById("di").innerHTML=s.byDistrict.map(d=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+        <span style="font-weight:700;font-size:.82rem">${d.District||"Unknown"}</span>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span style="font-size:.76rem;color:var(--mu)">${d.cnt}</span>
+          ${d.pending>0?`<span class="badge bp">${d.pending}</span>`:`<span class="badge br">✓</span>`}
+        </div>
+      </div>`).join("");
+    document.getElementById("etb").innerHTML=s.expertLoad.map(e=>`
+      <tr><td class="tdm">${e.ExpertName}</td><td>${e.Specialization||"—"}</td>
+      <td><strong>${e.TotalAssigned}</strong></td>
+      <td>${e.Pending>0?`<span class="badge bp">${e.Pending}</span>`:"—"}</td>
+      <td><span class="badge br">${e.Resolved}</span></td></tr>`).join("")||`<tr><td colspan="5">${empty("👨‍🔬","No data")}</td></tr>`;
+  }catch(e){document.getElementById("content").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+function stc(ico,lbl,val,ic,sub){return`<div class="sc"><div class="sico ${ic}">${ico}</div><div><div class="sv">${val}</div><div class="sl">${lbl}</div>${sub?`<div class="ss">${sub}</div>`:""}</div></div>`;}
+
+/* ════ FIELDS ════ */
+async function vFi(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const fi=await G("/fields");
+    c.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><h3 style="font-weight:800">${fi.length} Field(s)</h3><p style="font-size:.75rem;color:var(--mu)">Fields are plots of land where crops are grown</p></div>
+        ${U.role==="farmer"?`<button class="btn btnp" onclick="mAddField()">＋ Add Field</button>`:""}
+      </div>
+      ${!fi.length?`<div class="card"><div class="cb">${empty("🗺️","No fields yet! Add your first field.")}</div>${U.role==="farmer"?`<div style="text-align:center;padding:0 0 20px"><button class="btn btnp" onclick="mAddField()">＋ Add First Field</button></div>`:""}</div>`:`
+      <div class="card tw"><table>
+        <thead><tr><th>#</th><th>Location</th><th>District</th><th>Area (acres)</th>${U.role!=="farmer"?"<th>Farmer</th>":""}<th>Actions</th></tr></thead>
+        <tbody>${fi.map((f,i)=>`<tr>
+          <td>${i+1}</td>
+          <td><div class="tdm">📍 ${f.Location}</div></td>
+          <td>${f.District||"—"}</td><td>${f.AreaSize||"—"}</td>
+          ${U.role!=="farmer"?`<td>${f.FarmerName||"—"}</td>`:""}
+          <td style="white-space:nowrap">
+            <button class="btn btni bsm" onclick="mFieldCrops(${f.FieldID},'${f.Location.replace(/'/g,"\\'")}')">🌾 Crops</button>
+            ${U.role==="farmer"?`<button class="btn btnd bsm" onclick="delFi(${f.FieldID})">🗑️</button>`:""}
+          </td>
+        </tr>`).join("")}
+        </tbody>
+      </table></div>`}`;
+  }catch(e){document.getElementById("content").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+function mAddField(){
+  openM(`<div class="modal">
+    <div class="mh"><h3>🗺️ Add New Field</h3><button class="mcl" onclick="closeM()">✕</button></div>
+    <div class="mb">
+      <div class="ibox">ℹ️ Add a field first. Crops and reports require a field.</div>
+      <div class="fg"><label>Location / Address <span class="req">*</span></label><input id="fl" placeholder="e.g. Block-A, Mirpur" autofocus></div>
+      <div class="r2">
+        <div class="fg"><label>District</label><input id="fd" placeholder="e.g. Dhaka"></div>
+        <div class="fg"><label>Area (acres)</label><input type="number" id="fa" placeholder="3.5" step="0.1" min="0"></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btno" onclick="closeM()">Cancel</button><button class="btn btnp" onclick="addFi()">Save Field</button></div>
+  </div>`);
+}
+
+async function addFi(){
+  const loc=document.getElementById("fl").value.trim();
+  if(!loc){toast("Location required!","err");return;}
+  try{
+    await P("/fields",{Location:loc,District:document.getElementById("fd").value,AreaSize:document.getElementById("fa").value||null});
+    toast("Field added! ✅");closeM();vFi();
+  }catch(e){toast(e.message,"err");}
+}
+
+async function delFi(id){
+  if(!confirm("Delete this field? All its crops will also be deleted!")) return;
+  try{await D(`/fields/${id}`);toast("Deleted.");vFi();}catch(e){toast(e.message,"err");}
+}
+
+async function mFieldCrops(fid,loc){
+  openM(`<div class="modal"><div class="mh"><h3>🌾 Crops: ${loc}</h3><button class="mcl" onclick="closeM()">✕</button></div><div class="mb">${ld()}</div></div>`);
+  try{
+    const all=await G("/crops");
+    const fc=all.filter(c=>c.FieldID===fid);
+    document.querySelector(".modal .mb").innerHTML=fc.length?`<div class="tw"><table>
+      <thead><tr><th>Crop</th><th>Variety</th><th>Season</th><th>Status</th></tr></thead>
+      <tbody>${fc.map(c=>`<tr><td class="tdm">${c.CropName}</td><td>${c.Variety||"—"}</td><td>${c.Season}</td>
+        <td><span class="badge b${c.Status}">${c.Status}</span></td></tr>`).join("")}</tbody>
+    </table></div>`:empty("🌱","No crops in this field.");
+    document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Close</button>`;
+  }catch(e){document.querySelector(".modal .mb").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+/* ════ CROPS — FIXED ════ */
+async function vCr(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const cr=await G("/crops");
+    c.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><h3 style="font-weight:800">${cr.length} Crop(s)</h3><p style="font-size:.75rem;color:var(--mu)">All crops across your fields</p></div>
+        ${U.role==="farmer"?`<button class="btn btnp" onclick="mAddCrop()">＋ Add Crop</button>`:""}
+      </div>
+      ${!cr.length?`<div class="card"><div class="cb">${empty("🌾","No crops yet. Add a field first, then add crops.")}</div>${U.role==="farmer"?`<div style="text-align:center;padding:0 0 20px"><button class="btn btnp" onclick="mAddCrop()">＋ Add First Crop</button></div>`:""}</div>`:`
+      <div class="card tw"><table>
+        <thead><tr><th>#</th><th>Crop</th><th>Variety</th><th>Field</th><th>Season</th><th>Sow Date</th><th>Status</th>${U.role!=="farmer"?"<th>Farmer</th>":""}<th>Actions</th></tr></thead>
+        <tbody>${cr.map((r,i)=>`<tr>
+          <td>${i+1}</td>
+          <td><div class="tdm">🌾 ${r.CropName}</div></td>
+          <td>${r.Variety||"—"}</td>
+          <td><div>${r.Location||"—"}</div><div class="tds">${r.District||""}</div></td>
+          <td>${r.Season}</td>
+          <td style="font-size:.78rem">${r.SowDate?.split("T")[0]||"—"}</td>
+          <td><span class="badge b${r.Status}">${r.Status}</span></td>
+          ${U.role!=="farmer"?`<td>${r.FarmerName||"—"}</td>`:""}
+          <td style="white-space:nowrap">
+            ${U.role==="farmer"?`<button class="btn btna bsm" onclick="mEditCrop(${r.CropID})">✏️</button>
+            <button class="btn btnd bsm" onclick="delCr(${r.CropID})">🗑️</button>`:""}
+          </td>
+        </tr>`).join("")}
+        </tbody>
+      </table></div>`}`;
+  }catch(e){document.getElementById("content").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+// ✅ FIXED: fetch fields inside function
+async function mAddCrop(){
+  openM(`<div class="modal"><div class="mh"><h3>🌱 Add New Crop</h3><button class="mcl" onclick="closeM()">✕</button></div><div class="mb">${ld()}</div><div class="mf"></div></div>`);
+  try{
+    const fi=await G("/fields");
+    if(!fi.length){
+      document.querySelector(".modal .mb").innerHTML=`
+        <div class="wbox">⚠️ No fields found! You must add a field before adding crops.</div>
+        <div style="text-align:center;margin-top:10px"><button class="btn btnp" onclick="closeM();mAddField()">＋ Add a Field First</button></div>`;
+      document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Close</button>`;
+      return;
+    }
+    document.querySelector(".modal .mb").innerHTML=`
+      <div class="r2">
+        <div class="fg"><label>Crop Name <span class="req">*</span></label><input id="cn" placeholder="e.g. Rice" autofocus></div>
+        <div class="fg"><label>Variety</label><input id="cv" placeholder="e.g. BRRI dhan29"></div>
+      </div>
+      <div class="fg"><label>Select Field <span class="req">*</span></label>
+        <select id="cf">
+          <option value="">— Choose a field —</option>
+          ${fi.map(f=>`<option value="${f.FieldID}">📍 ${f.Location}${f.District?", "+f.District:""}${f.AreaSize?" ("+f.AreaSize+" ac)":""}</option>`).join("")}
+        </select>
+      </div>
+      <div class="r2">
+        <div class="fg"><label>Season</label>
+          <select id="cs"><option>Kharif</option><option>Rabi</option><option>Zaid</option><option>Year-round</option></select>
+        </div>
+        <div class="fg"><label>Sow Date</label><input type="date" id="cd"></div>
+      </div>`;
+    document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Cancel</button><button class="btn btnp" onclick="addCr()">Save Crop</button>`;
+  }catch(e){document.querySelector(".modal .mb").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+async function addCr(){
+  const n=document.getElementById("cn")?.value?.trim();
+  const f=document.getElementById("cf")?.value;
+  if(!n){toast("Crop name required!","err");return;}
+  if(!f){toast("Please select a field!","err");return;}
+  try{
+    await P("/crops",{CropName:n,Variety:document.getElementById("cv").value,FieldID:f,Season:document.getElementById("cs").value,SowDate:document.getElementById("cd").value||null});
+    toast("Crop added! ✅");closeM();vCr();
+  }catch(e){toast(e.message,"err");}
+}
+
+// ✅ FIXED: fetch fresh crop data
+async function mEditCrop(id){
+  openM(`<div class="modal"><div class="mh"><h3>✏️ Edit Crop</h3><button class="mcl" onclick="closeM()">✕</button></div><div class="mb">${ld()}</div><div class="mf"></div></div>`);
+  try{
+    const all=await G("/crops");
+    const r=all.find(c=>c.CropID===id);
+    if(!r){toast("Not found","err");closeM();return;}
+    document.querySelector(".modal .mb").innerHTML=`
+      <div class="r2">
+        <div class="fg"><label>Crop Name</label><input id="ecn" value="${r.CropName}"></div>
+        <div class="fg"><label>Variety</label><input id="ecv" value="${r.Variety||""}"></div>
+      </div>
+      <div class="r2">
+        <div class="fg"><label>Season</label>
+          <select id="ecs">${["Kharif","Rabi","Zaid","Year-round"].map(s=>`<option ${s===r.Season?"selected":""}>${s}</option>`).join("")}</select>
+        </div>
+        <div class="fg"><label>Status</label>
+          <select id="ecst">${["growing","harvested","failed"].map(s=>`<option ${s===r.Status?"selected":""}>${s}</option>`).join("")}</select>
+        </div>
+      </div>`;
+    document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Cancel</button><button class="btn btnp" onclick="savCr(${id})">Update</button>`;
+  }catch(e){document.querySelector(".modal .mb").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+async function savCr(id){
+  try{
+    await PUT(`/crops/${id}`,{CropName:document.getElementById("ecn").value,Variety:document.getElementById("ecv").value,Season:document.getElementById("ecs").value,Status:document.getElementById("ecst").value});
+    toast("Updated! ✅");closeM();vCr();
+  }catch(e){toast(e.message,"err");}
+}
+
+async function delCr(id){
+  if(!confirm("Delete this crop?")) return;
+  try{await D(`/crops/${id}`);toast("Deleted.");vCr();}catch(e){toast(e.message,"err");}
+}
+
+/* ════ REPORTS — FIXED ════ */
+async function vRp(p={}){
+  const c=document.getElementById("content");
+  c.innerHTML=`
+    <div class="srow">
+      <div class="siw"><span>🔍</span><input id="sQ" placeholder="Search disease, crop, farmer…" value="${p.q||""}" onkeydown="if(event.key==='Enter')doSrch()"></div>
+      <select class="fsel" id="sSt">
+        <option value="">All Status</option>
+        <option ${p.s==="pending"?"selected":""} value="pending">Pending</option>
+        <option ${p.s==="verified"?"selected":""} value="verified">Verified</option>
+        <option ${p.s==="resolved"?"selected":""} value="resolved">Resolved</option>
+      </select>
+      <select class="fsel" id="sSv">
+        <option value="">All Severity</option>
+        <option ${p.sv==="critical"?"selected":""} value="critical">Critical</option>
+        <option ${p.sv==="high"?"selected":""} value="high">High</option>
+        <option ${p.sv==="medium"?"selected":""} value="medium">Medium</option>
+        <option ${p.sv==="low"?"selected":""} value="low">Low</option>
+      </select>
+      <button class="btn-s" onclick="doSrch()">🔍 Search</button>
+      ${U.role==="farmer"?`<button class="btn btnp" onclick="mAddReport()">＋ New Report</button>`:""}
+    </div>
+    <div id="rtbl">${ld()}</div>`;
+  await loadRpts(p);
+}
+
+async function doSrch(){await loadRpts({q:document.getElementById("sQ").value,s:document.getElementById("sSt").value,sv:document.getElementById("sSv").value});}
+
+async function loadRpts(p={}){
+  const t=document.getElementById("rtbl");if(!t)return;
+  t.innerHTML=ld();
+  try{
+    const rows=await G(`/reports?search=${p.q||""}&status=${p.s||""}&severity=${p.sv||""}`);
+    if(!rows.length){t.innerHTML=empty("📋","No reports found.");return;}
+    t.innerHTML=`<div class="card tw"><table>
+      <thead><tr><th>#</th><th>Date</th><th>Farmer</th><th>Field</th><th>Crop</th><th>Disease</th><th>Severity</th><th>Affected%</th><th>Expert</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr>
+        <td style="color:var(--mu);font-size:.72rem">#${r.ReportID}</td>
+        <td style="font-size:.78rem">${r.DetectionDate?.split("T")[0]||r.DetectionDate}</td>
+        <td><div class="tdm">${r.FarmerName}</div><div class="tds">${r.Phone}</div></td>
+        <td><div>${r.Location}</div><div class="tds">${r.District||""}</div></td>
+        <td><div class="tdm">${r.CropName}</div><div class="tds">${r.Variety||""}</div></td>
+        <td><div class="tdm">${r.DiseaseName}</div></td>
+        <td>${bsev(r.SeverityLevel)}</td>
+        <td>${r.AffectedPct!=null?`<strong>${r.AffectedPct}%</strong>`:"—"}</td>
+        <td style="font-size:.78rem">${r.ExpertName||`<span style="color:var(--mu)">None</span>`}</td>
+        <td>${bstat(r.Status)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btni bxs" onclick="vRptDtl(${r.ReportID})">👁️ View</button>
+          ${U.role!=="farmer"&&r.Status==="pending"?`<button class="btn btnp bxs" onclick="verRpt(${r.ReportID})">✅</button>`:""}
+        </td>
+      </tr>`).join("")}
+      </tbody></table></div>`;
+  }catch(e){t.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+async function vRptDtl(id){
+  openM(`<div class="modal"><div class="mh"><h3>📋 Report Detail</h3><button class="mcl" onclick="closeM()">✕</button></div><div class="mb">${ld()}</div><div class="mf"><button class="btn btno" onclick="closeM()">Close</button></div></div>`);
+  try{
+    const r=await G(`/reports/${id}`);
+    document.querySelector(".modal .mh h3").textContent=`📋 Report #${r.ReportID}`;
+    document.querySelector(".modal .mb").innerHTML=`
+      <div class="g2" style="margin-bottom:12px">
+        <div style="background:#f8fafc;border-radius:9px;padding:11px">
+          <div style="font-size:.68rem;font-weight:800;color:var(--mu);text-transform:uppercase;margin-bottom:5px">👨‍🌾 Farmer</div>
+          <div style="font-weight:700">${r.FarmerName}</div><div style="font-size:.76rem;color:var(--mu)">${r.Phone}</div>
+        </div>
+        <div style="background:#f8fafc;border-radius:9px;padding:11px">
+          <div style="font-size:.68rem;font-weight:800;color:var(--mu);text-transform:uppercase;margin-bottom:5px">📍 Field</div>
+          <div style="font-weight:700">${r.Location}</div><div style="font-size:.76rem;color:var(--mu)">${r.District||""} · ${r.AreaSize||"?"} ac</div>
+        </div>
+        <div style="background:#f8fafc;border-radius:9px;padding:11px">
+          <div style="font-size:.68rem;font-weight:800;color:var(--mu);text-transform:uppercase;margin-bottom:5px">🌾 Crop</div>
+          <div style="font-weight:700">${r.CropName}</div><div style="font-size:.76rem;color:var(--mu)">${r.Variety||""} · ${r.Season}</div>
+        </div>
+        <div style="background:#fee2e2;border-radius:9px;padding:11px">
+          <div style="font-size:.68rem;font-weight:800;color:#991b1b;text-transform:uppercase;margin-bottom:5px">🦠 Disease</div>
+          <div style="font-weight:700;color:#991b1b">${r.DiseaseName}</div>
+          <div style="margin-top:4px;display:flex;gap:4px">${bsev(r.SeverityLevel)}</div>
+        </div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:11px;margin-bottom:11px;font-size:.8rem;line-height:1.7">
+        <strong>Date:</strong> ${r.DetectionDate?.split("T")[0]} &nbsp;|&nbsp;
+        <strong>Affected:</strong> ${r.AffectedPct||"?"}% &nbsp;|&nbsp;
+        <strong>Status:</strong> ${bstat(r.Status)}
+        ${r.Symptoms?`<div style="margin-top:5px"><strong>Symptoms:</strong> ${r.Symptoms}</div>`:""}
+        ${r.ExpertName?`<div style="margin-top:3px"><strong>Expert:</strong> ${r.ExpertName}${r.Specialization?" ("+r.Specialization+")":""}</div>`:""}
+      </div>
+      ${r.ImageURL?`<img src="${r.ImageURL}" style="width:100%;border-radius:9px;margin-bottom:11px;max-height:180px;object-fit:cover">`:""}
+      <div style="font-size:.83rem;font-weight:800;margin-bottom:7px">💊 Treatments Applied</div>
+      ${r.treatments?.length?r.treatments.map(t=>`
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:10px;margin-bottom:6px">
+          <div style="display:flex;justify-content:space-between"><strong>${t.TreatmentName}</strong><span class="badge br">${t.Outcome}</span></div>
+          <div style="font-size:.75rem;color:var(--mu);margin-top:2px">${t.Medicine||""} · ${t.Dosage||""}</div>
+        </div>`).join(""):empty("💊","No treatments yet.")}
+      ${U.role!=="farmer"&&r.Status!=="resolved"?`
+        <div style="border-top:1px solid var(--bd);padding-top:11px;margin-top:9px">
+          <div style="font-size:.78rem;font-weight:800;margin-bottom:6px">Apply Treatment</div>
+          <select id="apTr" style="width:100%;padding:8px;border:1.5px solid var(--bd);border-radius:8px;font-size:.83rem;margin-bottom:8px;font-family:var(--ff)"></select>
+          <button class="btn btnp bsm" onclick="applyTr(${r.ReportID},${r.DiseaseID})">✅ Apply</button>
+        </div>`:""}`;
+    if(U.role!=="farmer"&&r.Status!=="resolved"){
+      const dis=await G(`/diseases/${r.DiseaseID}`);
+      const sel=document.getElementById("apTr");
+      if(sel&&dis.treatments){sel.innerHTML='<option value="">— Select treatment —</option>';dis.treatments.forEach(t=>{const o=document.createElement("option");o.value=t.TreatmentID;o.textContent=`${t.TreatmentName} (${t.Effectiveness})`;sel.appendChild(o);});}
+    }
+  }catch(e){document.querySelector(".modal .mb").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+async function verRpt(id){
+  try{await PA(`/reports/${id}/status`,{status:"verified"});toast("Verified ✅");loadRpts();}catch(e){toast(e.message,"err");}
+}
+
+async function applyTr(rid,did){
+  const v=document.getElementById("apTr")?.value;
+  if(!v){toast("Select a treatment","err");return;}
+  try{await P(`/reports/${rid}/treatment`,{TreatmentID:v,Outcome:"improving"});toast("Treatment applied! ✅");closeM();loadRpts();}catch(e){toast(e.message,"err");}
+}
+
+// ✅ FIXED: all dropdowns fetched fresh, proper empty state handling
+async function mAddReport(){
+  openM(`<div class="modal"><div class="mh"><h3>🦠 New Detection Report</h3><button class="mcl" onclick="closeM()">✕</button></div><div class="mb">${ld()}</div><div class="mf"></div></div>`);
+  try{
+    const [fi,di,ex,cr]=await Promise.all([G("/fields"),G("/diseases"),G("/experts"),G("/crops")]);
+    if(!fi.length){
+      document.querySelector(".modal .mb").innerHTML=`<div class="wbox">⚠️ No fields yet! Add a field first.</div><div style="text-align:center;margin-top:10px"><button class="btn btnp" onclick="closeM();mAddField()">＋ Add Field</button></div>`;
+      document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Close</button>`;
+      return;
+    }
+    if(!cr.length){
+      document.querySelector(".modal .mb").innerHTML=`<div class="wbox">⚠️ No crops yet! Add a crop first.</div><div style="text-align:center;margin-top:10px"><button class="btn btnp" onclick="closeM();mAddCrop()">＋ Add Crop</button></div>`;
+      document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Close</button>`;
+      return;
+    }
+    document.querySelector(".modal .mb").innerHTML=`
+      <div class="fg"><label>Select Field <span class="req">*</span></label>
+        <select id="nf"><option value="">— Choose field —</option>
+          ${fi.map(f=>`<option value="${f.FieldID}">📍 ${f.Location}${f.District?", "+f.District:""}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>Select Crop <span class="req">*</span></label>
+        <select id="nc"><option value="">— Choose crop —</option>
+          ${cr.map(c=>`<option value="${c.CropID}">🌾 ${c.CropName}${c.Variety?" ("+c.Variety+")":""} — ${c.Location||""}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>Disease Detected <span class="req">*</span></label>
+        <select id="nd"><option value="">— Choose disease —</option>
+          ${di.map(d=>`<option value="${d.DiseaseID}">🦠 ${d.DiseaseName} (${d.SeverityLevel})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>Assign Expert (optional)</label>
+        <select id="ne"><option value="">— No expert —</option>
+          ${ex.map(e=>`<option value="${e.ExpertID}">👨‍🔬 ${e.ExpertName}${e.Specialization?" — "+e.Specialization:""}</option>`).join("")}
+        </select>
+      </div>
+      <div class="r2">
+        <div class="fg"><label>Affected % (0–100)</label><input type="number" id="np" min="0" max="100" placeholder="35"></div>
+        <div class="fg"><label>Detection Date</label><input type="date" id="ndt" value="${new Date().toISOString().split("T")[0]}"></div>
+      </div>
+      <div class="fg"><label>Symptoms Observed</label><textarea id="ns" placeholder="Describe what you see on the plant…"></textarea></div>
+      <div class="fg"><label>Upload Photo (optional)</label><input type="file" id="ni" accept="image/*"></div>`;
+    document.querySelector(".modal .mf").innerHTML=`<button class="btn btno" onclick="closeM()">Cancel</button><button class="btn btnp" onclick="subRpt()">Submit Report</button>`;
+  }catch(e){document.querySelector(".modal .mb").innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+async function subRpt(){
+  const f=document.getElementById("nf")?.value;
+  const c=document.getElementById("nc")?.value;
+  const d=document.getElementById("nd")?.value;
+  if(!f){toast("Select a field!","err");return;}
+  if(!c){toast("Select a crop!","err");return;}
+  if(!d){toast("Select a disease!","err");return;}
+  const fd=new FormData();
+  fd.append("FieldID",f);fd.append("CropID",c);fd.append("DiseaseID",d);
+  fd.append("ExpertID",document.getElementById("ne")?.value||"");
+  fd.append("AffectedPct",document.getElementById("np")?.value||"");
+  fd.append("DetectionDate",document.getElementById("ndt")?.value);
+  fd.append("Symptoms",document.getElementById("ns")?.value||"");
+  const img=document.getElementById("ni")?.files[0];
+  if(img) fd.append("image",img);
+  try{await P("/reports",fd,true);toast("Report submitted! 🎉");closeM();vRp();}catch(e){toast(e.message,"err");}
+}
+
+/* ════ DISEASES ════ */
+async function vDi(){
+  const c=document.getElementById("content");
+  c.innerHTML=`<div class="srow"><div class="siw"><span>🔍</span><input id="dq" placeholder="Search disease…" onkeydown="if(event.key==='Enter')srchDi()"></div><button class="btn-s" onclick="srchDi()">Search</button>${U.role!=="farmer"?`<button class="btn btnp" onclick="mAddDis()">＋ Add Disease</button>`:""}</div><div id="dg">${ld()}</div>`;
+  await ldDis();
+}
+async function ldDis(q=""){
+  const g=document.getElementById("dg");if(!g)return;
+  try{
+    const d=await G(`/diseases${q?`?search=${q}`:""}`);
+    const sc2={critical:"dc",high:"dh",medium:"dm",low:"dl"};
+    g.innerHTML=`<div class="dgrid">${d.map(di=>`
+      <div class="dcard ${sc2[di.SeverityLevel]||""}" onclick="vDisDtl(${di.DiseaseID})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">
+          <div><div style="font-weight:800;font-size:.9rem">${di.DiseaseName}</div><div style="font-size:.73rem;color:var(--mu)">Affects: ${di.AffectedCrop||"General"}</div></div>
+          <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">${bsev(di.SeverityLevel)}</div>
+        </div>
+        <div style="font-size:.77rem;color:#4b5563;line-height:1.5">${di.Symptoms||di.Description||"No description."}</div>
+        <div style="margin-top:7px;font-size:.7rem;color:var(--mu)">Click for treatments →</div>
+      </div>`).join("")}</div>`;
+  }catch(e){g.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+async function srchDi(){await ldDis(document.getElementById("dq").value);}
+async function vDisDtl(id){
+  openM(`<div class="modal"><div class="mh"><h3>🔬 Disease Detail</h3><button class="mcl" onclick="closeM()">✕</button></div><div class="mb">${ld()}</div><div class="mf"><button class="btn btno" onclick="closeM()">Close</button></div></div>`);
+  const d=await G(`/diseases/${id}`);
+  document.querySelector(".modal .mh h3").textContent=`🔬 ${d.DiseaseName}`;
+  document.querySelector(".modal .mb").innerHTML=`
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${bsev(d.SeverityLevel)}<span style="font-size:.76rem;color:var(--mu)">Type: ${d.DiseaseType} | Crop: ${d.AffectedCrop||"General"}</span></div>
+    <p style="font-size:.83rem;line-height:1.6;margin-bottom:9px">${d.Description||"No description."}</p>
+    ${d.Symptoms?`<p style="font-size:.83rem;margin-bottom:10px"><strong>Symptoms:</strong> ${d.Symptoms}</p>`:""}
+    <div style="font-weight:800;font-size:.85rem;margin-bottom:7px">💊 Treatments</div>
+    ${d.treatments?.map(t=>`
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:10px;margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px"><strong>${t.TreatmentName}</strong><span class="badge ${t.Effectiveness==="high"?"br":t.Effectiveness==="medium"?"bv":"bp"}">${t.Effectiveness}</span></div>
+        <div style="font-size:.76rem;color:var(--mu)">Medicine: ${t.Medicine||"—"} | Dosage: ${t.Dosage||"—"}</div>
+        <div style="font-size:.75rem;color:var(--mu)">Cost: ৳${t.CostEstimate||"—"}</div>
+      </div>`).join("")||empty("💊","No treatments.")}`;
+}
+async function mAddDis(){
+  openM(`<div class="modal"><div class="mh"><h3>➕ Add Disease</h3><button class="mcl" onclick="closeM()">✕</button></div>
+    <div class="mb">
+      <div class="r2"><div class="fg"><label>Name <span class="req">*</span></label><input id="adn" autofocus></div><div class="fg"><label>Affected Crop</label><input id="adc" placeholder="Rice"></div></div>
+      <div class="r2"><div class="fg"><label>Type</label><select id="adt"><option>fungal</option><option>bacterial</option><option>viral</option><option>pest</option><option>nutrient</option></select></div><div class="fg"><label>Severity</label><select id="ads"><option>low</option><option selected>medium</option><option>high</option><option>critical</option></select></div></div>
+      <div class="fg"><label>Symptoms</label><textarea id="adsy"></textarea></div>
+      <div class="fg"><label>Description</label><textarea id="adde"></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btno" onclick="closeM()">Cancel</button><button class="btn btnp" onclick="addDis()">Save</button></div>
+  </div>`);
+}
+async function addDis(){
+  if(!document.getElementById("adn").value.trim()){toast("Name required","err");return;}
+  try{await P("/diseases",{DiseaseName:document.getElementById("adn").value,AffectedCrop:document.getElementById("adc").value,DiseaseType:document.getElementById("adt").value,SeverityLevel:document.getElementById("ads").value,Symptoms:document.getElementById("adsy").value,Description:document.getElementById("adde").value});toast("Added!");closeM();vDi();}catch(e){toast(e.message,"err");}
+}
+
+/* ════ TREATMENTS ════ */
+async function vTr(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const dis=await G("/diseases");
+    let html="";
+    for(const d of dis){
+      const full=await G(`/diseases/${d.DiseaseID}`);
+      html+=`<div class="card" style="margin-bottom:11px"><div class="ch"><h3>🔬 ${d.DiseaseName}</h3>${bsev(d.SeverityLevel)}</div>
+        <div class="tw"><table><thead><tr><th>Treatment</th><th>Medicine</th><th>Dosage</th><th>Effectiveness</th><th>Cost ৳</th></tr></thead>
+        <tbody>${full.treatments?.map(t=>`<tr><td class="tdm">${t.TreatmentName}</td><td>${t.Medicine||"—"}</td><td>${t.Dosage||"—"}</td>
+          <td><span class="badge ${t.Effectiveness==="high"?"br":t.Effectiveness==="medium"?"bv":"bp"}">${t.Effectiveness}</span></td>
+          <td>${t.CostEstimate||"—"}</td></tr>`).join("")||`<tr><td colspan="5" style="color:var(--mu);text-align:center">No treatments.</td></tr>`}
+        </tbody></table></div></div>`;
+    }
+    c.innerHTML=html||empty("💊","No data.");
+  }catch(e){c.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+/* ════ EXPERTS ════ */
+async function vEx(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const ex=await G("/experts");
+    c.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-weight:800">${ex.length} Expert(s)</h3>
+        ${U.role!=="farmer"?`<button class="btn btnp" onclick="mAddExp()">＋ Add Expert</button>`:""}
+      </div>
+      <div class="egrid">${ex.map(e=>`
+        <div class="ecard">
+          <div class="eav">👨‍🔬</div>
+          <div style="font-weight:800;color:var(--t1)">${e.ExpertName}</div>
+          <div style="color:var(--mu);font-size:.73rem">${e.Specialization||"General"}</div>
+          <div style="font-size:.73rem;color:var(--mu);margin-top:3px">📞 ${e.Contact||"—"}</div>
+          <div style="font-size:.73rem;color:var(--mu)">✉️ ${e.Email||"—"}</div>
+          <div style="margin-top:7px;font-size:.78rem;font-weight:700;color:var(--acd)">📋 ${e.TotalReports||0} Reports</div>
+        </div>`).join("")||empty("👨‍🔬","No experts.")}
+      </div>`;
+  }catch(e){c.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+async function mAddExp(){
+  openM(`<div class="modal"><div class="mh"><h3>➕ Add Expert</h3><button class="mcl" onclick="closeM()">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label>Full Name <span class="req">*</span></label><input id="exn" autofocus></div>
+      <div class="r2"><div class="fg"><label>Specialization</label><input id="exs" placeholder="Plant Pathology"></div><div class="fg"><label>Contact</label><input id="exc"></div></div>
+      <div class="fg"><label>Email</label><input type="email" id="exe"></div>
+    </div>
+    <div class="mf"><button class="btn btno" onclick="closeM()">Cancel</button><button class="btn btnp" onclick="addExp()">Save</button></div>
+  </div>`);
+}
+async function addExp(){
+  if(!document.getElementById("exn").value.trim()){toast("Name required","err");return;}
+  try{await P("/experts",{ExpertName:document.getElementById("exn").value,Specialization:document.getElementById("exs").value,Contact:document.getElementById("exc").value,Email:document.getElementById("exe").value});toast("Added!");closeM();vEx();}catch(e){toast(e.message,"err");}
+}
+
+/* ════ FARMERS ════ */
+async function vFa(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const f=await G("/admin/farmer-summary");
+    c.innerHTML=`<div class="card tw"><table>
+      <thead><tr><th>#</th><th>Farmer</th><th>Phone</th><th>Fields</th><th>Crops</th><th>Reports</th><th>Pending</th><th>Resolved</th></tr></thead>
+      <tbody>${f.map((r,i)=>`<tr><td>${i+1}</td><td class="tdm">${r.FarmerName}</td><td>${r.Phone}</td>
+        <td>${r.TotalFields}</td><td>${r.TotalCrops}</td><td>${r.TotalReports}</td>
+        <td>${r.PendingReports>0?`<span class="badge bp">${r.PendingReports}</span>`:"—"}</td>
+        <td><span class="badge br">${r.ResolvedReports}</span></td></tr>`).join("")}
+      </tbody></table></div>`;
+  }catch(e){c.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+/* ════ MONITORING ════ */
+async function vMo(){
+  const c=document.getElementById("content");c.innerHTML=ld();
+  try{
+    const d=await G("/admin/disease-map");
+    c.innerHTML=`
+      <div class="ibox" style="margin-bottom:14px">ℹ️ Live JOIN data from <strong>vw_disease_by_location</strong> — showing active unresolved cases grouped by location.</div>
+      <div class="card tw"><table>
+        <thead><tr><th>District</th><th>Location</th><th>Disease</th><th>Severity</th><th>Cases</th><th>Avg Affected %</th><th>Last Detected</th></tr></thead>
+        <tbody>${d.map(r=>`<tr>
+          <td class="tdm">${r.District||"Unknown"}</td><td>${r.Location}</td><td>${r.DiseaseName}</td>
+          <td>${bsev(r.SeverityLevel)}</td>
+          <td><strong>${r.TotalCases}</strong><div class="pgb" style="width:90px"><div class="pgf" style="width:${Math.min(100,r.TotalCases*20)}%;background:${sc(r.SeverityLevel)}"></div></div></td>
+          <td>${parseFloat(r.AvgAffectedPct||0).toFixed(1)}%</td>
+          <td style="font-size:.78rem">${r.LastDetected?.split("T")[0]||"—"}</td>
+        </tr>`).join("")||`<tr><td colspan="7">${empty("📍","No active alerts.")}</td></tr>`}
+        </tbody></table></div>`;
+  }catch(e){c.innerHTML=`<div class="ebox">❌ ${e.message}</div>`;}
+}
+
+boot();
+</script>
+</body>
+</html>

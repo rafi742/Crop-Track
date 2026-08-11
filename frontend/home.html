@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CropTrack BD — Protecting Bangladesh's Harvest</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0a06;--bark:#1e1208;--root:#2e1c0a;--clay:#5c3d1e;
+  --ochre:#b8732a;--amber:#d4963c;--gold:#e8bc64;--hay:#f0d88a;
+  --parchment:#f5ead0;--cream:#faf4e6;
+  --moss:#1e3d18;--fern:#2d5c22;--leaf:#4a8c32;--lime:#78c84a;
+  --sky:#7ab0c8;--dusk:#4a7a98;
+  --ff-h:'Playfair Display',Georgia,serif;
+  --ff-b:'Outfit',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--cream);font-family:var(--ff-b);overflow-x:hidden}
+
+/* ═══ NAVBAR ═══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.6rem 5%;transition:all .5s;
+}
+nav.sticky{
+  background:rgba(13,10,6,.88);backdrop-filter:blur(24px);
+  padding:1rem 5%;border-bottom:1px solid rgba(184,115,42,.18);
+}
+.n-logo{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.n-leaf{
+  width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(145deg,var(--leaf),var(--moss));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;box-shadow:0 4px 14px rgba(74,140,50,.35);
+}
+.n-name{font-family:var(--ff-h);font-size:1rem;font-weight:700;color:var(--parchment);letter-spacing:.02em}
+.n-name span{display:block;font-family:var(--ff-b);font-size:.58rem;color:var(--amber);font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.n-links{display:flex;gap:2.2rem}
+.n-links a{color:rgba(250,244,230,.5);font-size:.85rem;font-weight:500;text-decoration:none;transition:color .2s}
+.n-links a:hover{color:var(--gold)}
+.n-cta{
+  background:linear-gradient(135deg,var(--leaf),var(--moss));
+  color:var(--cream);padding:.55rem 1.4rem;border-radius:8px;
+  font-size:.82rem;font-weight:600;text-decoration:none;
+  box-shadow:0 4px 16px rgba(74,140,50,.3);transition:all .25s;letter-spacing:.03em;
+}
+.n-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(74,140,50,.4)}
+
+/* ═══ HERO ═══ */
+.hero{
+  position:relative;height:100vh;min-height:640px;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;overflow:hidden;
+}
+
+/* Layered painted sky */
+.h-sky{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,
+    #2a4a6a 0%, #3a6a8a 12%, #5a8aaa 22%,
+    #7aaaba 32%, #90b8c0 40%,
+    #a0c0a0 48%, #6a9858 58%,
+    #3a6828 70%, #254820 82%, #0d1a08 100%
+  );
+}
+/* Painterly texture overlay */
+.h-sky::after{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  opacity:.4;
+}
+
+/* Sun with rays */
+.h-sun{
+  position:absolute;top:7%;left:50%;transform:translateX(-50%);
+  width:85px;height:85px;border-radius:50%;
+  background:radial-gradient(circle at center,#fff5c0 0%,#ffd840 35%,#f0a820 65%,rgba(240,168,32,0) 100%);
+  box-shadow:0 0 0 20px rgba(255,220,60,.06),0 0 0 45px rgba(255,200,40,.04),0 0 80px 20px rgba(255,210,50,.25);
+  animation:sunrise 6s ease-out both;
+}
+@keyframes sunrise{from{top:12%;opacity:.3}to{top:7%;opacity:1}}
+
+/* Cloud shapes */
+.h-clouds{position:absolute;top:12%;left:0;right:0;height:200px;overflow:hidden}
+.hc{position:absolute;animation:cdrift linear infinite}
+.hc::before,.hc::after{content:'';position:absolute;background:inherit;border-radius:50%}
+.hc1{left:5%;top:20px;width:140px;height:34px;background:rgba(255,255,255,.55);border-radius:40px;animation-duration:70s}
+.hc1::before{width:70px;height:60px;top:-24px;left:22px}
+.hc1::after{width:50px;height:48px;top:-18px;left:68px}
+.hc2{right:10%;top:45px;width:90px;height:22px;background:rgba(255,255,255,.38);border-radius:30px;animation-duration:50s;animation-delay:-22s}
+.hc2::before{width:44px;height:38px;top:-15px;left:14px}
+.hc2::after{width:32px;height:30px;top:-12px;left:46px}
+.hc3{left:30%;top:10px;width:70px;height:18px;background:rgba(255,255,255,.28);border-radius:20px;animation-duration:60s;animation-delay:-38s}
+.hc3::before{width:36px;height:32px;top:-13px;left:10px}
+@keyframes cdrift{0%{transform:translateX(-250px)}100%{transform:translateX(110vw)}}
+
+/* Rolling hills */
+.h-hills{position:absolute;bottom:0;left:0;right:0;height:58%}
+.hh{position:absolute;bottom:0;border-radius:50% 50% 0 0}
+.hh1{width:140%;height:75%;left:-20%;background:linear-gradient(175deg,#2e5220 0%,#1e3a15 100%)}
+.hh2{width:90%;height:60%;right:-15%;background:linear-gradient(175deg,#3a6428 0%,#284818 100%)}
+.hh3{width:65%;height:45%;left:18%;background:linear-gradient(175deg,#4a7832 0%,#345224 100%)}
+.hh4{width:40%;height:28%;left:35%;bottom:0;background:linear-gradient(175deg,#5a8a3c 0%,#3c6028 100%)}
+
+/* Animated rice stalks */
+.h-field{position:absolute;bottom:0;left:0;right:0;height:40%;overflow:hidden}
+.h-row{position:absolute;bottom:0;width:108%;left:-4%;display:flex;align-items:flex-end}
+.h-row:nth-child(1){bottom:0;filter:brightness(.55) saturate(.8)}
+.h-row:nth-child(2){bottom:14px;filter:brightness(.7)}
+.h-row:nth-child(3){bottom:30px;filter:brightness(.85)}
+.h-row:nth-child(4){bottom:50px;filter:brightness(1)}
+.h-row:nth-child(5){bottom:74px;filter:brightness(1.1);opacity:.85}
+.h-row:nth-child(6){bottom:100px;filter:brightness(1.2);opacity:.6}
+.sp{flex:1;display:flex;flex-direction:column;align-items:center;animation:spw ease-in-out infinite alternate}
+@keyframes spw{from{transform:rotate(-3deg) translateX(-1px)}to{transform:rotate(3deg) translateX(1px)}}
+.sp-h{border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#dbb84a,#a88020);margin-bottom:-1px}
+.sp-s{width:2px;border-radius:1px;background:linear-gradient(to top,#1e4a14,#4a9228)}
+
+/* Ground mist */
+.h-mist{
+  position:absolute;bottom:34%;left:-5%;right:-5%;height:90px;
+  background:linear-gradient(180deg,transparent 0%,rgba(180,200,170,.18) 40%,rgba(180,200,170,.1) 70%,transparent 100%);
+  animation:mistdrift 18s ease-in-out infinite alternate;
+  border-radius:50%;
+}
+@keyframes mistdrift{0%{transform:translateX(-30px) scaleX(1.02);opacity:.6}100%{transform:translateX(30px) scaleX(.98);opacity:1}}
+
+/* Dark vignette for text */
+.h-vignette{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,
+    rgba(13,10,6,.0) 0%,rgba(13,10,6,.0) 35%,
+    rgba(13,10,6,.5) 60%,rgba(13,10,6,.92) 85%,
+    var(--ink) 100%
+  );
+}
+
+/* Hero text */
+.h-content{
+  position:relative;z-index:5;
+  padding:0 6% 7vh;
+  max-width:900px;
+}
+.h-eyebrow{
+  display:inline-flex;align-items:center;gap:.55rem;
+  background:rgba(184,115,42,.14);border:1px solid rgba(184,115,42,.28);
+  color:var(--gold);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:.38rem .9rem;border-radius:20px;margin-bottom:1.5rem;
+  animation:fadeup .8s .1s both;
+}
+.h-dot{width:5px;height:5px;background:var(--lime);border-radius:50%;animation:hblink 2s ease-in-out infinite}
+@keyframes hblink{0%,100%{opacity:1}50%{opacity:.2}}
+.h-title{
+  font-family:var(--ff-h);
+  font-size:clamp(3rem,7.5vw,6rem);
+  font-weight:900;line-height:1.05;
+  color:var(--parchment);margin-bottom:1.2rem;
+  animation:fadeup .8s .2s both;
+}
+.h-title i{font-style:italic;color:var(--gold)}
+.h-title .green{color:var(--lime)}
+.h-desc{
+  font-size:clamp(.95rem,1.8vw,1.1rem);
+  color:rgba(250,244,230,.58);line-height:1.82;
+  max-width:500px;margin-bottom:2.5rem;
+  animation:fadeup .8s .3s both;
+}
+.h-btns{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeup .8s .4s both}
+.btn-g{
+  display:inline-flex;align-items:center;gap:.55rem;
+  background:linear-gradient(135deg,var(--leaf),var(--moss));
+  color:var(--cream);padding:.9rem 2rem;border-radius:50px;
+  font-size:.92rem;font-weight:600;text-decoration:none;
+  box-shadow:0 8px 28px rgba(74,140,50,.38);transition:all .3s;letter-spacing:.02em;
+}
+.btn-g:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(74,140,50,.5)}
+.btn-o{
+  display:inline-flex;align-items:center;gap:.55rem;
+  background:rgba(250,244,230,.06);border:1.5px solid rgba(250,244,230,.2);
+  color:var(--parchment);padding:.9rem 2rem;border-radius:50px;
+  font-size:.92rem;font-weight:600;text-decoration:none;
+  transition:all .3s;backdrop-filter:blur(8px);
+}
+.btn-o:hover{background:rgba(250,244,230,.12);border-color:rgba(250,244,230,.4)}
+.arr{transition:transform .3s}
+.btn-g:hover .arr{transform:translateX(4px)}
+
+/* Scroll arrow */
+.h-scroll{
+  position:absolute;bottom:2rem;right:6%;z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  color:rgba(250,244,230,.3);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;
+  animation:fadeup .8s .7s both;
+}
+.h-scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,rgba(250,244,230,.35),transparent);animation:scrollani 1.6s ease-in-out infinite}
+@keyframes scrollani{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ STATS STRIP ═══ */
+.stats{
+  background:linear-gradient(90deg,var(--bark),var(--root),var(--bark));
+  border-top:1px solid rgba(184,115,42,.2);border-bottom:1px solid rgba(184,115,42,.2);
+  padding:2.2rem 5%;
+}
+.stats-in{
+  max-width:1100px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1rem;
+}
+.st{text-align:center;padding:.75rem 1rem;border-right:1px solid rgba(184,115,42,.14)}
+.st:last-child{border-right:none}
+.st-n{font-family:var(--ff-h);font-size:2.4rem;font-weight:700;color:var(--gold);line-height:1}
+.st-l{font-size:.7rem;color:rgba(250,244,230,.38);letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem;font-weight:500}
+
+/* ═══ SHARED SECTION STYLES ═══ */
+.wrap{max-width:1140px;margin:0 auto;padding:0 5%}
+.s-tag{display:inline-flex;align-items:center;gap:.5rem;color:var(--amber);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.9rem}
+.s-tag::before{content:'';width:22px;height:1px;background:var(--amber)}
+.s-title{font-family:var(--ff-h);font-size:clamp(1.9rem,3.5vw,2.75rem);font-weight:700;line-height:1.18;color:var(--parchment);margin-bottom:.9rem}
+.s-desc{color:rgba(250,244,230,.48);font-size:.92rem;line-height:1.78;max-width:500px}
+
+/* ═══ FEATURES ═══ */
+.features{padding:8rem 0;background:linear-gradient(180deg,var(--ink) 0%,var(--bark) 100%)}
+.f-head{text-align:center;margin-bottom:4.5rem}
+.f-head .s-desc{margin:0 auto}
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.f-card{
+  background:rgba(255,255,255,.025);border:1px solid rgba(184,115,42,.1);
+  border-radius:18px;padding:2rem;transition:all .35s;position:relative;overflow:hidden;
+}
+.f-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(74,140,50,.07),transparent);
+  opacity:0;transition:opacity .35s;
+}
+.f-card:hover{transform:translateY(-5px);border-color:rgba(184,115,42,.22);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.f-card:hover::before{opacity:1}
+.f-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.25rem;position:relative;z-index:1}
+.f-title{font-family:var(--ff-h);font-size:1.05rem;font-weight:700;color:var(--parchment);margin-bottom:.5rem;position:relative;z-index:1}
+.f-desc{font-size:.84rem;color:rgba(250,244,230,.45);line-height:1.7;position:relative;z-index:1}
+
+/* ═══ HOW IT WORKS ═══ */
+.how{padding:8rem 0;background:var(--bark)}
+.how-g{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{
+  display:flex;gap:1.4rem;padding:1.4rem 1rem;
+  position:relative;transition:all .3s;border-radius:12px;
+}
+.step:hover{background:rgba(255,255,255,.03)}
+.step-num{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:rgba(184,115,42,.12);border:1.5px solid rgba(184,115,42,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-h);font-size:.85rem;font-weight:700;color:var(--amber);
+  transition:all .3s;
+}
+.step:hover .step-num{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.step-connector{position:absolute;left:calc(1rem + 18px);top:calc(1.4rem + 36px);width:1.5px;height:calc(100% - 1.4rem - 36px - .5rem);background:rgba(184,115,42,.12)}
+.step:last-child .step-connector{display:none}
+.step-t{font-size:.93rem;font-weight:600;color:var(--parchment);margin-bottom:.35rem}
+.step-d{font-size:.82rem;color:rgba(250,244,230,.45);line-height:1.65}
+
+.how-vis{
+  background:rgba(255,255,255,.025);border:1px solid rgba(184,115,42,.12);
+  border-radius:22px;padding:2.25rem;
+  position:relative;overflow:hidden;
+}
+.how-vis::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+.vis-title{font-size:.68rem;color:var(--amber);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.5rem}
+.vis-bars{display:flex;flex-direction:column;gap:.85rem}
+.vb{display:flex;align-items:center;gap:1rem}
+.vb-name{font-size:.75rem;color:rgba(250,244,230,.45);width:75px;flex-shrink:0}
+.vb-track{flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden}
+.vb-fill{height:100%;border-radius:4px;animation:barfill 1.4s ease forwards;transform:scaleX(0);transform-origin:left}
+@keyframes barfill{to{transform:scaleX(1)}}
+.vb-pct{font-size:.68rem;color:rgba(250,244,230,.35);width:30px;text-align:right;flex-shrink:0}
+.crop-pills{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.75rem;padding-top:1.5rem;border-top:1px solid rgba(184,115,42,.1)}
+.cpill{background:rgba(184,115,42,.09);border:1px solid rgba(184,115,42,.18);color:var(--gold);font-size:.7rem;font-weight:500;padding:.28rem .7rem;border-radius:20px}
+
+/* ═══ ALERTS ═══ */
+.alerts{padding:8rem 0;background:linear-gradient(180deg,var(--bark),var(--ink))}
+.al-g{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:4rem}
+.al-list{display:flex;flex-direction:column;gap:.85rem}
+.al-card{
+  display:flex;align-items:center;gap:1rem;
+  padding:1.1rem 1.3rem;border-radius:14px;
+  border:1px solid;transition:transform .25s;
+}
+.al-card:hover{transform:translateX(5px)}
+.al-card.crit{border-color:rgba(235,80,80,.25);background:rgba(235,80,80,.04)}
+.al-card.high{border-color:rgba(220,160,40,.25);background:rgba(220,160,40,.04)}
+.al-card.mod{border-color:rgba(184,115,42,.2);background:rgba(184,115,42,.03)}
+.al-card.ok{border-color:rgba(120,200,74,.2);background:rgba(120,200,74,.03)}
+.al-pulse{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.crit .al-pulse{background:#eb5050;box-shadow:0 0 8px #eb505077;animation:pulse 1.5s ease-in-out infinite}
+.high .al-pulse{background:#dca028;box-shadow:0 0 8px #dca02866}
+.mod .al-pulse{background:var(--amber)}
+.ok .al-pulse{background:var(--lime)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.al-info{flex:1}
+.al-t{font-size:.875rem;font-weight:600;color:var(--parchment);margin-bottom:.18rem}
+.al-m{font-size:.7rem;color:rgba(250,244,230,.38)}
+.al-b{font-size:.62rem;font-weight:700;padding:.18rem .55rem;border-radius:5px}
+.crit .al-b{background:rgba(235,80,80,.15);color:#f09090;border:1px solid rgba(235,80,80,.25)}
+.high .al-b{background:rgba(220,160,40,.15);color:#e8c060;border:1px solid rgba(220,160,40,.25)}
+.mod .al-b{background:rgba(184,115,42,.12);color:var(--gold);border:1px solid rgba(184,115,42,.2)}
+.ok .al-b{background:rgba(120,200,74,.1);color:var(--lime);border:1px solid rgba(120,200,74,.2)}
+
+/* ═══ TESTIMONIALS ═══ */
+.testi{padding:8rem 0;background:var(--bark)}
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:4rem}
+.t-card{
+  background:rgba(255,255,255,.022);border:1px solid rgba(184,115,42,.1);
+  border-radius:18px;padding:1.9rem;transition:all .3s;
+}
+.t-card:hover{transform:translateY(-4px);border-color:rgba(184,115,42,.22)}
+.t-stars{color:var(--amber);font-size:.82rem;letter-spacing:.08em;margin-bottom:.9rem}
+.t-q{
+  font-family:var(--ff-h);font-style:italic;
+  font-size:.9rem;color:rgba(250,244,230,.62);line-height:1.78;margin-bottom:1.4rem;
+}
+.t-auth{display:flex;align-items:center;gap:.75rem}
+.t-av{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--leaf),var(--root));
+  display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;font-weight:700;color:var(--cream);flex-shrink:0;
+}
+.t-n{font-size:.84rem;font-weight:600;color:var(--parchment)}
+.t-r{font-size:.7rem;color:rgba(250,244,230,.35);margin-top:.1rem}
+
+/* ═══ CTA ═══ */
+.cta{
+  padding:10rem 0;text-align:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(74,140,50,.08),transparent),var(--ink);
+  position:relative;overflow:hidden;
+}
+.cta::before{
+  content:'🌾';font-size:22rem;position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  opacity:.018;pointer-events:none;line-height:1;
+}
+.cta-in{position:relative;z-index:1;max-width:680px;margin:0 auto}
+.cta-t{font-family:var(--ff-h);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.12;color:var(--parchment);margin-bottom:1.1rem}
+.cta-t i{font-style:italic;color:var(--gold)}
+.cta-d{color:rgba(250,244,230,.5);font-size:.95rem;line-height:1.78;margin-bottom:2.8rem}
+.cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+/* ═══ FOOTER ═══ */
+footer{background:var(--bark);border-top:1px solid rgba(184,115,42,.1);padding:4rem 0 2.5rem}
+.ft{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.fb p{font-size:.8rem;color:rgba(250,244,230,.3);line-height:1.7;margin-top:.75rem;max-width:230px}
+.fc h4{font-size:.68rem;font-weight:700;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.9rem}
+.fc a{display:block;color:rgba(250,244,230,.3);font-size:.8rem;text-decoration:none;margin-bottom:.5rem;transition:color .2s}
+.fc a:hover{color:var(--gold)}
+.fbot{display:flex;align-items:center;justify-content:space-between;padding-top:2rem;border-top:1px solid rgba(184,115,42,.08);flex-wrap:wrap;gap:.75rem}
+.fbot p{font-size:.72rem;color:rgba(250,244,230,.22)}
+.fbadges{display:flex;gap:.5rem}
+.fbd{background:rgba(184,115,42,.08);border:1px solid rgba(184,115,42,.14);color:var(--amber);font-size:.65rem;font-weight:600;padding:.22rem .62rem;border-radius:5px}
+
+/* ═══ REVEAL ═══ */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s ease}
+.rv.in{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:960px){
+  .f-grid{grid-template-columns:1fr 1fr}
+  .how-g,.al-g{grid-template-columns:1fr}
+  .t-grid{grid-template-columns:1fr}
+  .n-links{display:none}
+  .stats-in{grid-template-columns:repeat(2,1fr)}
+  .ft{grid-template-columns:1fr 1fr}
+}
+@media(max-width:580px){
+  .f-grid{grid-template-columns:1fr}
+  .h-title{font-size:2.6rem}
+  .stats-in{grid-template-columns:1fr 1fr}
+  .ft{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="n-logo">
+    <div class="n-leaf">🌿</div>
+    <div class="n-name">CropTrack BD<span>Smart Disease Tracking</span></div>
+  </a>
+  <div class="n-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#farmers">Farmers</a>
+  </div>
+  <a href="index.html" class="n-cta">Get Started →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="h-sky"></div>
+  <div class="h-sun"></div>
+  <div class="h-clouds">
+    <div class="hc hc1"></div>
+    <div class="hc hc2"></div>
+    <div class="hc hc3"></div>
+  </div>
+  <div class="h-hills">
+    <div class="hh hh1"></div><div class="hh hh2"></div>
+    <div class="hh hh3"></div><div class="hh hh4"></div>
+  </div>
+  <div class="h-field" id="hfield"></div>
+  <div class="h-mist"></div>
+  <div class="h-vignette"></div>
+
+  <div class="h-content">
+    <div class="h-eyebrow"><span class="h-dot"></span>Bangladesh's Crop Guardian — All 64 Districts</div>
+    <h1 class="h-title">
+      Guard your fields,<br>
+      <i>nourish</i> the<br>
+      <span class="green">nation.</span>
+    </h1>
+    <p class="h-desc">Real-time crop disease detection for Bangladesh's 16 million farming families. Early warnings, expert guidance, stronger harvests.</p>
+    <div class="h-btns">
+      <a href="index.html" class="btn-g">Start Protecting <span class="arr">→</span></a>
+      <a href="#how" class="btn-o">How It Works ↓</a>
+    </div>
+  </div>
+
+  <div class="h-scroll">
+    <span>Scroll</span>
+    <div class="h-scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats rv">
+  <div class="stats-in">
+    <div class="st"><div class="st-n" data-t="2400">0</div><div class="st-l">Farmers Registered</div></div>
+    <div class="st"><div class="st-n" data-t="64">0</div><div class="st-l">Districts Covered</div></div>
+    <div class="st"><div class="st-n" data-t="98">0</div><div class="st-l">Alert Accuracy %</div></div>
+    <div class="st"><div class="st-n" data-t="127">0</div><div class="st-l">Reports This Week</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="f-head rv"><div class="s-tag">What We Offer</div><h2 class="s-title">Every tool your farm needs</h2><p class="s-desc">Purpose-built for Bangladesh's agriculture — tracking the diseases that threaten your crops most.</p></div>
+    <div class="f-grid">
+      <div class="f-card rv d1"><div class="f-ico" style="background:rgba(74,140,50,.12)">🔍</div><div class="f-title">Real-time Disease Reports</div><div class="f-desc">Submit geo-tagged reports in under 2 minutes. Every report builds a live outbreak map visible to all farmers in your district.</div></div>
+      <div class="f-card rv d2"><div class="f-ico" style="background:rgba(220,160,40,.1)">🚨</div><div class="f-title">Severity-based Alerts</div><div class="f-desc">Automatic Critical, High, and Medium alerts based on outbreak spread. Know what's happening near you before it reaches your field.</div></div>
+      <div class="f-card rv d3"><div class="f-ico" style="background:rgba(90,160,200,.08)">📊</div><div class="f-title">Analytics Dashboard</div><div class="f-desc">Visualize disease trends by crop, district, and season. Make data-driven decisions to protect next season's harvest.</div></div>
+      <div class="f-card rv d1"><div class="f-ico" style="background:rgba(184,115,42,.1)">🗺️</div><div class="f-title">64-District Coverage</div><div class="f-desc">Complete Upazila-level tracking across Bangladesh. Filter by location for hyper-local insights for your exact area.</div></div>
+      <div class="f-card rv d2"><div class="f-ico" style="background:rgba(74,140,50,.1)">📋</div><div class="f-title">Expert Remediation</div><div class="f-desc">Agricultural experts review critical cases. Proven treatment protocols for 20+ common diseases.</div></div>
+      <div class="f-card rv d3"><div class="f-ico" style="background:rgba(220,80,80,.08)">🛡️</div><div class="f-title">Admin Control Panel</div><div class="f-desc">Dedicated portal for DAE officers to manage reports, coordinate responses, and deploy field teams.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="how-g">
+      <div class="rv">
+        <div class="s-tag">Simple Process</div>
+        <h2 class="s-title">How CropTrack BD works</h2>
+        <p class="s-desc" style="margin-bottom:2.5rem">Four simple steps between your crops and a devastating outbreak.</p>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-connector"></div><div><div class="step-t">Register your farm</div><div class="step-d">Create your account, add your district, upazila, fields, and crop varieties. Takes 3 minutes.</div></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-connector"></div><div><div class="step-t">Report a disease</div><div class="step-d">Spot something wrong? Submit a report with crop type, symptoms, and affected area. Add a photo for faster review.</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-connector"></div><div><div class="step-t">Receive alerts & advice</div><div class="step-d">Get severity-based alerts for your area. Expert remediation tells you exactly what to do and when.</div></div></div>
+          <div class="step"><div class="step-num">4</div><div><div class="step-t">Track & update progress</div><div class="step-d">Update reports as the situation changes. Your data protects other farmers and feeds national intelligence.</div></div></div>
+        </div>
+      </div>
+      <div class="how-vis rv d2">
+        <div class="vis-title">Disease Activity by Crop — 2026</div>
+        <div class="vis-bars">
+          <div class="vb"><div class="vb-name">Boro Rice</div><div class="vb-track"><div class="vb-fill" style="width:88%;background:linear-gradient(90deg,#eb5050,#dca028);animation-delay:.1s"></div></div><div class="vb-pct">88%</div></div>
+          <div class="vb"><div class="vb-name">Potato</div><div class="vb-track"><div class="vb-fill" style="width:74%;background:linear-gradient(90deg,#dca028,#b8732a);animation-delay:.2s"></div></div><div class="vb-pct">74%</div></div>
+          <div class="vb"><div class="vb-name">Jute</div><div class="vb-track"><div class="vb-fill" style="width:52%;background:linear-gradient(90deg,#b8732a,#78c84a);animation-delay:.3s"></div></div><div class="vb-pct">52%</div></div>
+          <div class="vb"><div class="vb-name">Wheat</div><div class="vb-track"><div class="vb-fill" style="width:38%;background:linear-gradient(90deg,#78c84a,#4a8c32);animation-delay:.4s"></div></div><div class="vb-pct">38%</div></div>
+          <div class="vb"><div class="vb-name">Mustard</div><div class="vb-track"><div class="vb-fill" style="width:25%;background:linear-gradient(90deg,#4a8c32,#2d5c22);animation-delay:.5s"></div></div><div class="vb-pct">25%</div></div>
+        </div>
+        <div class="crop-pills">
+          <span class="cpill">Boro Rice</span><span class="cpill">Jute</span><span class="cpill">Potato</span>
+          <span class="cpill">Wheat</span><span class="cpill">Mustard</span><span class="cpill">Lentil</span>
+          <span class="cpill">Sugarcane</span><span class="cpill">Vegetables</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALERTS -->
+<section class="alerts" id="alerts">
+  <div class="wrap">
+    <div class="al-g">
+      <div class="rv">
+        <div class="s-tag">Live Alerts</div>
+        <h2 class="s-title">Know before it spreads</h2>
+        <p class="s-desc">Our system monitors every report and notifies farmers before a local outbreak becomes a regional crisis.</p>
+        <br><br>
+        <a href="index.html" class="btn-g" style="display:inline-flex;width:max-content">View All Alerts <span class="arr">→</span></a>
+      </div>
+      <div class="al-list rv d2">
+        <div class="al-card crit"><div class="al-pulse"></div><div class="al-info"><div class="al-t">Rice Blast — Dinajpur Sadar</div><div class="al-m">🌾 Boro Rice · 12 farms · 2h ago</div></div><div class="al-b">Critical</div></div>
+        <div class="al-card high"><div class="al-pulse"></div><div class="al-info"><div class="al-t">Late Blight — Munshiganj</div><div class="al-m">🥔 Potato · 7 farms · 5h ago</div></div><div class="al-b">High</div></div>
+        <div class="al-card high"><div class="al-pulse"></div><div class="al-info"><div class="al-t">Yellow Mosaic — Bogura</div><div class="al-m">🫘 Lentil · 4 farms · 8h ago</div></div><div class="al-b">High</div></div>
+        <div class="al-card mod"><div class="al-pulse"></div><div class="al-info"><div class="al-t">Powdery Mildew — Rajshahi</div><div class="al-m">🌾 Wheat · 3 farms · 1d ago</div></div><div class="al-b">Moderate</div></div>
+        <div class="al-card ok"><div class="al-pulse"></div><div class="al-info"><div class="al-t">Stem Rot — Faridpur (Resolved)</div><div class="al-m">🌿 Jute · Closed 2d ago</div></div><div class="al-b">Resolved</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi" id="farmers">
+  <div class="wrap">
+    <div style="text-align:center" class="rv"><div class="s-tag" style="justify-content:center">Farmer Stories</div><h2 class="s-title">From the fields of Bangladesh</h2></div>
+    <div class="t-grid">
+      <div class="t-card rv d1"><div class="t-stars">★★★★★</div><p class="t-q">"CropTrack BD warned me 3 days before I noticed the blast disease myself. I saved 80% of my boro crop. This system is a blessing."</p><div class="t-auth"><div class="t-av">MR</div><div><div class="t-n">Mohammad Rafiqul</div><div class="t-r">Rice Farmer, Dinajpur</div></div></div></div>
+      <div class="t-card rv d2"><div class="t-stars">★★★★★</div><p class="t-q">"When my neighbor's potato field got late blight, I received a warning immediately. My harvest was safe while others lost everything."</p><div class="t-auth"><div class="t-av">SK</div><div><div class="t-n">Sufia Khatun</div><div class="t-r">Potato Farmer, Munshiganj</div></div></div></div>
+      <div class="t-card rv d3"><div class="t-stars">★★★★☆</div><p class="t-q">"As an agricultural officer, CropTrack BD transformed how we monitor outbreaks. Real-time data helps us deploy field teams immediately."</p><div class="t-auth"><div class="t-av">AH</div><div><div class="t-n">Dr. Abdul Hannan</div><div class="t-r">Agricultural Officer, DAE Rajshahi</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-in rv">
+    <h2 class="cta-t">Your harvest deserves<br><i>protection.</i></h2>
+    <p class="cta-d">Join thousands of Bangladeshi farmers already on CropTrack BD. Registration is free. Your first alert could save your season.</p>
+    <div class="cta-btns">
+      <a href="index.html" class="btn-g" style="font-size:.95rem;padding:.95rem 2.4rem">Register as Farmer →</a>
+      <a href="index.html" class="btn-o" style="font-size:.95rem;padding:.95rem 2rem">Admin Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div class="fb"><a href="#" class="n-logo" style="display:inline-flex"><div class="n-leaf" style="width:34px;height:34px;font-size:.95rem">🌿</div><div class="n-name" style="margin-left:.6rem">CropTrack BD</div></a><p>Protecting Bangladesh's agricultural heritage — for the farmers who feed the nation.</p></div>
+      <div class="fc"><h4>Platform</h4><a href="index.html">Farmer Login</a><a href="index.html">Admin Portal</a><a href="dashboard.html">Dashboard</a></div>
+      <div class="fc"><h4>Resources</h4><a href="#">Disease Guide</a><a href="#">Crop Calendar</a><a href="#">Alert System</a></div>
+      <div class="fc"><h4>Support</h4><a href="#">About Us</a><a href="#">Contact DAE</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="fbot">
+      <p>© 2026 CropTrack BD. Built for the farmers of Bangladesh. 🇧🇩</p>
+      <div class="fbadges"><span class="fbd">64 Districts</span><span class="fbd">Free to Use</span><span class="fbd">DAE Partner</span></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Navbar
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('sticky',scrollY>50));
+
+// Build rice field
+const hf=document.getElementById('hfield');
+const rh=[55,43,33,25,18,13];
+for(let r=0;r<6;r++){
+  const row=document.createElement('div');row.className='h-row';
+  for(let i=0;i<34;i++){
+    const p=document.createElement('div');p.className='sp';
+    const h=rh[r]+Math.random()*10;
+    p.style.animationDuration=(2.2+Math.random()*2.5)+'s';
+    p.style.animationDelay=((i*.06+r*.22)).toFixed(2)+'s';
+    p.innerHTML=`<div class="sp-h" style="height:${6+Math.random()*9}px;width:${5+Math.random()*3}px;opacity:${.65+Math.random()*.35}"></div><div class="sp-s" style="height:${h}px"></div>`;
+    row.appendChild(p);
+  }
+  hf.appendChild(row);
+}
+
+// Scroll reveal
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+// Count up
+function count(el,target){
+  const suf=el.closest('.st').querySelector('.st-l').textContent.includes('%')?'%':'+';
+  let s=0,startT=null;
+  function step(ts){
+    if(!startT)startT=ts;
+    const p=Math.min((ts-startT)/1800,1);
+    el.textContent=Math.floor((1-Math.pow(1-p,3))*target).toLocaleString()+(p===1?suf:'');
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const cobs=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.querySelectorAll('.st-n[data-t]').forEach(el=>count(el,+el.dataset.t));cobs.unobserve(e.target)}
+}),{threshold:.4});
+document.querySelectorAll('.stats').forEach(el=>cobs.observe(el));
+</script>
+</body>
+</html>
